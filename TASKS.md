@@ -13,19 +13,21 @@ This file is public while the repository is public. Keep names, prices and accou
 
 | ID | Task | Status | Owner | Needs | Done when | Notes |
 |---|---|---|---|---|---|---|
-| T-001 | Repository, API contract and CI | Review | Person | – | The Backend run is green on GitHub | Spring code not compiled yet |
-| T-002 | Branches, menu and basket pricing | Review | Person | T-001 | CI is green and a person has read the pricing rules | |
-| T-003 | Tracker and shared agent skills | Review | Person | – | Claude Code and Codex both list the four skills | |
-| T-004 | Choose sign-in: email code or SMS code | Todo | Person | – | The choice is written in Notes | Email suggested for the pilot |
+| T-001 | Repository, API contract and CI | Done | – | – | The Backend run is green on GitHub | Confirmed green 2026-12-31 |
+| T-002 | Branches, menu and basket pricing | Review | Person | T-001 | CI is green and a person has read the pricing rules | CI is green. Still to do: read `PriceCalculator.java` |
+| T-003 | Tracker and shared agent skills | Review | Person | – | Claude Code and Codex both list the four skills | Claude lists them. Still to do: check Codex |
+| T-004 | Choose sign-in: email code or SMS code | Done | – | – | The choice is written in Notes | Email code. Phone number required, verified later by SMS (T-018) |
 | T-005 | Company domain, email and one-page website | Todo | Person | – | Site is live with a privacy policy | |
 | T-006 | Apple Developer organisation account | Todo | Person | T-005 | Developer can create app IDs | Needs a D-U-N-S number, which can be requested now |
 | T-007 | Payment provider account | Todo | Person | – | Sandbox access works | |
+| T-008 | Email sending service for sign-in codes | Todo | Person | T-005 | A test email arrives from the company domain | T-010 can be built and tested without it |
+| T-009 | SMS service: AWS or Twilio | Todo | Person | – | A test SMS reaches a South African number | Not needed for the first version of sign-in |
 
 ## 2. Orders and staff (backend)
 
 | ID | Task | Status | Owner | Needs | Done when | Notes |
 |---|---|---|---|---|---|---|
-| T-010 | Customer sign-in with a one-time code ⚠ | Todo | – | T-002, T-004 | Codes expire, work once and are rate limited; tests prove it | |
+| T-010 | Customer sign-in with an emailed one-time code ⚠ | Todo | – | T-002, T-004 | Codes expire, work once and are rate limited; a phone number is required and stored as unverified; tests prove it | |
 | T-011 | Place an order | Todo | – | T-010 | Server reprices the basket; repeating a request creates one order; state changes are logged | |
 | T-012 | Order status and history | Todo | – | T-011 | A customer sees only their own orders | |
 | T-013 | Opening hours and delivery area per branch | Todo | – | T-002 | Closed branches and out-of-area addresses are refused | |
@@ -33,6 +35,7 @@ This file is public while the repository is public. Keep names, prices and accou
 | T-015 | Staff order queue: accept, reject, update | Todo | – | T-011, T-014 | Only allowed state changes succeed | |
 | T-016 | Sold-out items and pause switches | Todo | – | T-014 | Changes show in the menu and quotes at once | |
 | T-017 | Table codes for dine-in | Todo | – | T-011 | An order carries a valid branch and table | |
+| T-018 | Verify phone numbers by SMS ⚠ | Todo | – | T-009, T-010 | A code sent to the phone marks it verified; changing the number clears that; customers who joined earlier are asked to verify | |
 
 ## 3. Payments (backend)
 
@@ -44,6 +47,8 @@ This file is public while the repository is public. Keep names, prices and accou
 | T-023 | Instant EFT ⚠ | Todo | – | T-021 | A sandbox EFT payment completes | First to cut if time is short |
 
 ## 4. iPhone and iPad apps
+
+Starts after the backend in sections 2 and 3. The McDonald's app is the model for the ordering flow only; the look, wording and branding are our own.
 
 | ID | Task | Status | Owner | Needs | Done when | Notes |
 |---|---|---|---|---|---|---|
@@ -66,7 +71,7 @@ This file is public while the repository is public. Keep names, prices and accou
 | T-041 | Real menu, photos and allergens | Todo | Person | – | The restaurant has approved every item | |
 | T-042 | Security review ⚠ | Todo | Person | T-022, T-033, T-036, T-039 | No serious finding is open | |
 | T-043 | Failure testing | Todo | – | T-034, T-036, T-040 | Lost connection, late payment and unanswered orders are handled | |
-| T-044 | Pilot at one branch | Todo | Person | T-041, T-042, T-043 | Orders match the money received | |
+| T-044 | Pilot at one branch | Todo | Person | T-008, T-041, T-042, T-043 | Orders match the money received | |
 | T-045 | App Store submission | Todo | Person | T-044 | Approved | |
 
 ## Later
@@ -78,3 +83,15 @@ Not ready to take. Give an item an ID and a "Done when" first.
 - Shared platter builder
 - Android app
 - More restaurants and countries
+
+## Progress log
+
+Newest first. Add one line when a task reaches `Review` or `Done`.
+
+| Date | Task | What happened |
+|---|---|---|
+| 2026-12-31 | T-004 | Decided: sign in by email code, with a phone number required and verified later |
+| 2026-12-31 | T-001 | Backend run confirmed green on GitHub, including the Spring and database tests |
+| 2026-12-31 | T-003 | Added this tracker, `AGENTS.md` and four shared skills (af497d9) |
+| 2026-12-31 | T-002 | Added branches, menu with fasting filter, per-branch prices and server-side basket pricing (a34888e) |
+| 2026-12-31 | T-001 | Added the API contract, Spring Boot project, database setup and CI (a34888e) |

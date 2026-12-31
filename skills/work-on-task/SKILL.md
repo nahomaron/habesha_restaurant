@@ -22,7 +22,7 @@ description: Take, carry out and hand over a task from TASKS.md. Use when asked 
 ## Hand it over
 
 1. Run the tests. If something could not be run, say so in Notes.
-2. Set Status to `Review` and Owner to `Person`. Never set your own work to `Done`; a person does that when merging.
+2. Set Status to `Review` and Owner to `Person`. Add a line to the Progress log. Never set your own work to `Done`; a person does that when merging.
 3. Report what changed, what was tested and what a person should check.
 
 If you get stuck, set `Blocked`, give the reason in Notes and tell the person.
