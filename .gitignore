@@ -1,0 +1,13 @@
+target/
+build/
+DerivedData/
+xcuserdata/
+.idea/
+.vscode/
+.DS_Store
+.env
+.env.*
+*.p8
+*.p12
+*.pem
+*.mobileprovision
