@@ -1,0 +1,177 @@
+openapi: 3.0.3
+info:
+  title: Habesha Restaurant ordering API
+  version: 0.1.0
+  description: >
+    Money is a whole number of minor units (cents) in the stated currency, VAT included.
+    Clients never send prices. Errors use application/problem+json.
+servers:
+  - url: http://localhost:8080
+paths:
+  /v1/branches:
+    get:
+      operationId: listBranches
+      summary: Active branches
+      responses:
+        "200":
+          description: Branches ordered by name
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Branch" } }
+  /v1/branches/{branchId}/menu:
+    parameters: [{ $ref: "#/components/parameters/BranchId" }]
+    get:
+      operationId: getMenu
+      summary: The menu with this branch's prices and availability
+      parameters:
+        - name: fastingOnly
+          in: query
+          description: Only dishes suitable for fasting (tsom) days
+          schema: { type: boolean, default: false }
+      responses:
+        "200":
+          description: Items in display order
+          content: { application/json: { schema: { $ref: "#/components/schemas/Menu" } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+  /v1/branches/{branchId}/quotes:
+    parameters: [{ $ref: "#/components/parameters/BranchId" }]
+    post:
+      operationId: createQuote
+      summary: Price a basket
+      description: Nothing is stored or reserved. The server prices the basket again when an order is placed.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/QuoteRequest" } } }
+      responses:
+        "200":
+          description: The priced basket
+          content: { application/json: { schema: { $ref: "#/components/schemas/Quote" } } }
+        "400": { $ref: "#/components/responses/Problem" }
+        "404": { $ref: "#/components/responses/Problem" }
+        "422":
+          description: The basket is well formed but cannot be sold as requested
+          content: { application/problem+json: { schema: { $ref: "#/components/schemas/PricingProblem" } } }
+components:
+  parameters:
+    BranchId: { name: branchId, in: path, required: true, schema: { type: string, format: uuid } }
+  responses:
+    Problem:
+      description: The request could not be handled
+      content: { application/problem+json: { schema: { $ref: "#/components/schemas/Problem" } } }
+  schemas:
+    Minor: { type: integer, format: int64, minimum: 0, description: "Minor units, for example 16000 is R160.00" }
+    Fulfilment: { type: string, enum: [PICKUP, TABLE, DELIVERY] }
+    Branch:
+      type: object
+      required: [id, name, address, latitude, longitude, timeZone, currency, orderingPaused, deliveryEnabled, deliveryFeeMinor, deliveryMinimumMinor]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        address: { type: string }
+        phone: { type: string, nullable: true }
+        latitude: { type: number, format: double }
+        longitude: { type: number, format: double }
+        timeZone: { type: string, example: Africa/Johannesburg }
+        currency: { type: string, example: ZAR }
+        orderingPaused: { type: boolean }
+        deliveryEnabled: { type: boolean }
+        deliveryFeeMinor: { $ref: "#/components/schemas/Minor" }
+        deliveryMinimumMinor: { $ref: "#/components/schemas/Minor" }
+    Menu:
+      type: object
+      required: [currency, items]
+      properties:
+        currency: { type: string }
+        items: { type: array, items: { $ref: "#/components/schemas/MenuItem" } }
+    MenuItem:
+      type: object
+      required: [id, categoryId, categoryName, name, description, priceMinor, available, fasting, spiceLevel, optionGroups]
+      properties:
+        id: { type: string, format: uuid }
+        categoryId: { type: string, format: uuid }
+        categoryName: { type: string }
+        name: { type: string }
+        description: { type: string }
+        story: { type: string, nullable: true }
+        imageUrl: { type: string, nullable: true }
+        priceMinor: { $ref: "#/components/schemas/Minor" }
+        available: { type: boolean }
+        fasting: { type: boolean }
+        spiceLevel: { type: integer, minimum: 0, maximum: 3 }
+        allergens:
+          type: array
+          nullable: true
+          description: Null means not confirmed, and the app must say so. An empty list means none.
+          items: { type: string }
+        optionGroups: { type: array, items: { $ref: "#/components/schemas/OptionGroup" } }
+    OptionGroup:
+      type: object
+      required: [id, name, minSelect, maxSelect, options]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        minSelect: { type: integer }
+        maxSelect: { type: integer }
+        options: { type: array, items: { $ref: "#/components/schemas/Option" } }
+    Option:
+      type: object
+      required: [id, name, priceDeltaMinor, available]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        priceDeltaMinor: { $ref: "#/components/schemas/Minor" }
+        available: { type: boolean }
+    QuoteRequest:
+      type: object
+      required: [fulfilment, lines]
+      properties:
+        fulfilment: { $ref: "#/components/schemas/Fulfilment" }
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: object
+            required: [itemId, quantity]
+            properties:
+              itemId: { type: string, format: uuid }
+              quantity: { type: integer, minimum: 1, maximum: 50 }
+              optionIds: { type: array, maxItems: 30, items: { type: string, format: uuid } }
+    Quote:
+      type: object
+      required: [currency, lines, subtotalMinor, deliveryFeeMinor, totalMinor]
+      properties:
+        currency: { type: string }
+        lines:
+          type: array
+          items:
+            type: object
+            required: [itemId, name, quantity, options, unitPriceMinor, lineTotalMinor]
+            properties:
+              itemId: { type: string, format: uuid }
+              name: { type: string }
+              quantity: { type: integer }
+              options: { type: array, items: { type: string } }
+              unitPriceMinor: { $ref: "#/components/schemas/Minor" }
+              lineTotalMinor: { $ref: "#/components/schemas/Minor" }
+        subtotalMinor: { $ref: "#/components/schemas/Minor" }
+        deliveryFeeMinor: { $ref: "#/components/schemas/Minor" }
+        totalMinor: { $ref: "#/components/schemas/Minor" }
+    Problem:
+      type: object
+      properties:
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }
+    PricingProblem:
+      allOf:
+        - $ref: "#/components/schemas/Problem"
+        - type: object
+          required: [code]
+          properties:
+            code:
+              type: string
+              enum: [ORDERING_PAUSED, DELIVERY_UNAVAILABLE, BELOW_DELIVERY_MINIMUM, EMPTY_BASKET, INVALID_QUANTITY, ITEM_NOT_FOUND, ITEM_UNAVAILABLE, OPTION_NOT_FOUND, OPTION_UNAVAILABLE, INVALID_OPTION_SELECTION]
+            subjectId: { type: string, format: uuid, description: "The item, option or group at fault" }
