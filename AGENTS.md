@@ -1,5 +1,15 @@
 # Rules for coding agents
 
+Claude Code and Codex both follow this file. `CLAUDE.md` only imports it, so put shared rules here.
+
+## Working together
+
+- `TASKS.md` is the tracker. Use the `work-on-task` skill to take, update and hand over tasks.
+- Work on one task per branch. Never push to `main`; a person merges.
+- Shared skills live in `skills/`. See `skills/README.md` to add one.
+
+## Code rules
+
 - `api/openapi.yaml` is the contract. Change it first, then the backend and apps, in the same pull request.
 - The server calculates every price. Clients send IDs and quantities, never amounts.
 - Money is a whole number of minor units (cents) plus a currency code. Never use floating point.

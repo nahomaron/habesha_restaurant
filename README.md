@@ -6,6 +6,9 @@ Native ordering app for an Ethiopian restaurant: pickup, order from the table, a
 |---|---|
 | `api/` | OpenAPI contract shared by the backend and the apps |
 | `backend/` | Spring Boot API with PostgreSQL |
+| `skills/` | Guides shared by Claude Code and Codex |
+
+Work is tracked in [TASKS.md](TASKS.md). Rules for coding agents are in [AGENTS.md](AGENTS.md).
 
 The iOS apps will be added in `ios/`.
 
