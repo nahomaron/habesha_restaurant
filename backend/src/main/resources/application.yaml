@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: habesha-backend
+  datasource:
+    # Defaults match compose.yaml. Set these variables in every deployed environment.
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/habesha}
+    username: ${DB_USER:habesha}
+    password: ${DB_PASSWORD:habesha}
+  mvc:
+    problemdetails:
+      enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
